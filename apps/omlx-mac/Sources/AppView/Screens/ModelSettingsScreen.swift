@@ -1316,15 +1316,15 @@ private struct AdvancedPage: View {
                         RowSwitch(isOn: vm.bindProfile($vm.limitToolResults))
                     }
                 }
-                if let limits = vm.model?.imageTokenLimits {
+                if let limits = vm.model?.imageTokenLimits, let min = limits[0], let max = limits[1] {
                     Row(label: String(localized: "settings.advanced.image_min_tokens.label",
                                       defaultValue: "Min Image Tokens",
                                       comment: "Row label for the minimum tokens per image"),
                         sublabel: String(localized: "settings.advanced.image_min_tokens.sub",
-                                         defaultValue: "Smaller images are enlarged to use at least this many tokens. Helps with small text and fine details, but is slower and uses more context.",
+                                         defaultValue: "Smaller images are enlarged to use at least this many tokens. Can help with images that were scaled down, but can hurt very small crops. Slower, and uses more context.",
                                          comment: "Sublabel for the minimum tokens per image")) {
                         TextInput(text: $vm.imageMinTokens,
-                                  placeholder: String(limits[0]), mono: true, suffix: "tk", width: .controlCompact)
+                                  placeholder: String(min), mono: true, suffix: "tk", width: .controlCompact)
                             .onSubmit { Task { await vm.save(.imageMinTokens, client: client) } }
                     }
                     Row(label: String(localized: "settings.advanced.image_max_tokens.label",
@@ -1334,7 +1334,18 @@ private struct AdvancedPage: View {
                                          defaultValue: "Larger images are shrunk to fit this many tokens. The server's maximum image side length also applies.",
                                          comment: "Sublabel for the maximum tokens per image")) {
                         TextInput(text: $vm.imageMaxTokens,
-                                  placeholder: String(limits[1]), mono: true, suffix: "tk", width: .controlCompact)
+                                  placeholder: String(max), mono: true, suffix: "tk", width: .controlCompact)
+                            .onSubmit { Task { await vm.save(.imageMaxTokens, client: client) } }
+                    }
+                } else if let limits = vm.model?.imageTokenLimits, let budget = limits[1] {
+                    Row(label: String(localized: "settings.advanced.image_tokens.label",
+                                      defaultValue: "Image Tokens",
+                                      comment: "Row label for the tokens per image"),
+                        sublabel: String(localized: "settings.advanced.image_tokens.sub",
+                                         defaultValue: "Images are resized to use about this many tokens, from 70 to 1120. Gemma 4's own sizes are 70, 140, 280, 560 and 1120. More can help with charts, but can hurt very small crops. It is also slower and uses more context.",
+                                         comment: "Sublabel for the tokens per image")) {
+                        TextInput(text: $vm.imageMaxTokens,
+                                  placeholder: String(budget), mono: true, suffix: "tk", width: .controlCompact)
                             .onSubmit { Task { await vm.save(.imageMaxTokens, client: client) } }
                     }
                 }

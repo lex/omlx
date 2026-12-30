@@ -75,6 +75,7 @@ from ..exceptions import (
 from ..logging_config import console_log_level, is_console_handler
 from ..lora_adapters import adapter_info, compatibility_problem, is_adapter_dir
 from ..model_discovery import (
+    IMAGE_TOKEN_BUDGET_RANGE,
     JINA_OMNI_MODEL_TYPES,
     REASONING_EFFORT_LEVELS,
     SKIP_VISION_ENCODER_MODEL_TYPES,
@@ -4149,6 +4150,18 @@ def _validate_image_token_limits(entry, settings) -> None:
             status_code=400,
             detail="This model does not support image token limits.",
         )
+    if limits[0] is None:
+        smallest, largest = IMAGE_TOKEN_BUDGET_RANGE
+        budget = settings.image_max_tokens or limits[1]
+        if settings.image_min_tokens or not smallest <= budget <= largest:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "This model takes one image token budget, set as the max, "
+                    f"from {smallest} to {largest}."
+                ),
+            )
+        return
     low = settings.image_min_tokens or limits[0]
     high = settings.image_max_tokens or limits[1]
     if low > high:

@@ -40692,31 +40692,103 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kleinere Bilder werden vergrößert, bis sie mindestens so viele Tokens belegen. Hilft bei kleinem Text und feinen Details, ist aber langsamer und belegt mehr Kontext."
+            "value" : "Kleinere Bilder werden vergrößert, bis sie mindestens so viele Tokens belegen. Kann bei verkleinerten Bildern helfen, sehr kleinen Ausschnitten aber schaden. Langsamer und belegt mehr Kontext."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Smaller images are enlarged to use at least this many tokens. Helps with small text and fine details, but is slower and uses more context."
+            "value" : "Smaller images are enlarged to use at least this many tokens. Can help with images that were scaled down, but can hurt very small crops. Slower, and uses more context."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le immagini più piccole vengono ingrandite per usare almeno questo numero di token. Aiuta con testo piccolo e dettagli fini, ma è più lento e usa più contesto."
+            "value" : "Le immagini più piccole vengono ingrandite per usare almeno questo numero di token. Può aiutare con immagini rimpicciolite, ma peggiorare ritagli molto piccoli. Più lento e usa più contesto."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Небольшие изображения увеличиваются, чтобы занимать не менее этого числа токенов. Помогает с мелким текстом и деталями, но работает медленнее и занимает больше контекста."
+            "value" : "Небольшие изображения увеличиваются, чтобы занимать не менее этого числа токенов. Может помочь с уменьшенными изображениями, но ухудшить распознавание очень маленьких фрагментов. Работает медленнее и занимает больше контекста."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "较小的图像会被放大，至少使用这么多 token。有助于识别小字和细节，但速度更慢，占用更多上下文。"
+            "value" : "较小的图像会被放大，至少使用这么多 token。可能有助于识别被缩小过的图像，但可能不利于识别很小的裁剪图。速度更慢，占用更多上下文。"
+          }
+        }
+      }
+    },
+    "settings.advanced.image_tokens.label" : {
+      "comment" : "Row label for the tokens per image",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild-Tokens"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image Tokens"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token immagine"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токенов на изображение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图像 token 数"
+          }
+        }
+      }
+    },
+    "settings.advanced.image_tokens.sub" : {
+      "comment" : "Sublabel for the tokens per image",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder werden so skaliert, dass sie etwa diese Anzahl Tokens belegen (70 bis 1120). Die eigenen Größen von Gemma 4 sind 70, 140, 280, 560 und 1120. Mehr kann bei Diagrammen helfen, sehr kleinen Ausschnitten aber schaden. Es ist außerdem langsamer und belegt mehr Kontext."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images are resized to use about this many tokens, from 70 to 1120. Gemma 4's own sizes are 70, 140, 280, 560 and 1120. More can help with charts, but can hurt very small crops. It is also slower and uses more context."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le immagini vengono ridimensionate per usare circa questo numero di token, da 70 a 1120. Le dimensioni proprie di Gemma 4 sono 70, 140, 280, 560 e 1120. Un valore più alto può aiutare con i grafici, ma peggiorare ritagli molto piccoli. È anche più lento e usa più contesto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер изображений меняется так, чтобы они занимали примерно столько токенов: от 70 до 1120. Собственные размеры Gemma 4: 70, 140, 280, 560 и 1120. Большее значение может помочь с диаграммами, но ухудшить распознавание очень маленьких фрагментов. Кроме того, оно работает медленнее и занимает больше контекста."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图像会被缩放到大约使用这么多 token，范围为 70 到 1120。Gemma 4 自身的档位为 70、140、280、560 和 1120。数值越大可能越有助于识别图表，但可能不利于识别很小的裁剪图，并且速度更慢，占用更多上下文。"
           }
         }
       }

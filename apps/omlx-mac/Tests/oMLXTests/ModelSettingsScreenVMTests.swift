@@ -608,6 +608,7 @@ final class ModelSettingsScreenVMTests: XCTestCase {
         ) as? [String: Any]
         XCTAssertTrue(object?["image_min_tokens"] is NSNull)
         XCTAssertNil(object?["image_max_tokens"])
+        XCTAssertEqual(try decoder.decode([Int?].self, from: Data("[null,280]".utf8)), [nil, 280])
     }
 
     func testQwenAneSettingsDecodeFromServerAndEncodeForPatch() throws {

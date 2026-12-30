@@ -77,7 +77,8 @@ struct ModelDTO: Codable, Equatable, Sendable, Identifiable {
     var skipVisionEncoderSupported: Bool? = nil
     var visionEncoderBytes: Int64? = nil
     /// The model's own [min, max] tokens per image; nil when they cannot be changed.
-    var imageTokenLimits: [Int]? = nil
+    /// The min is nil for a model that has a single budget per image.
+    var imageTokenLimits: [Int?]? = nil
     var moeExpertOffloadSupported: Bool? = nil
     /// True on M1/M2 for checkpoints that still carry bfloat16 leaves.
     var activationFp16Supported: Bool? = nil

@@ -634,7 +634,12 @@ def _fix_processor_none_pixels(processor):
 
 
 def _apply_image_token_limits(processor, settings):
-    """Override the processor's pixel limits with the per-model token limits."""
+    """Override the processor's own limits with the per-model token limits."""
+    if settings.image_max_tokens is not None and hasattr(
+        processor.image_processor, "max_soft_tokens"
+    ):
+        processor.image_processor.max_soft_tokens = settings.image_max_tokens
+        return
     for tokens, name in (
         (settings.image_min_tokens, "min_pixels"),
         (settings.image_max_tokens, "max_pixels"),

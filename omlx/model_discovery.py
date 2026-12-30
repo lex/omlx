@@ -1301,12 +1301,21 @@ IMAGE_TOKEN_LIMIT_MODEL_TYPES = QWEN4_EXP_MODEL_TYPES | {
     "qwen3_5_moe",
 }
 
+# Gemma 4 has no minimum: every image is resized to fill one token budget.
+IMAGE_TOKEN_BUDGET_MODEL_TYPES = frozenset({"gemma4"})
+# Its smallest and largest budgets.
+IMAGE_TOKEN_BUDGET_RANGE = (70, 1120)
+
 
 def image_token_limits(
     model_path: str | Path, config_model_type: str | None
-) -> tuple[int, int] | None:
-    """Return the checkpoint's own min and max tokens per image, if adjustable."""
-    if config_model_type not in IMAGE_TOKEN_LIMIT_MODEL_TYPES:
+) -> tuple[int | None, int] | None:
+    """Return the checkpoint's own min and max tokens per image, if adjustable.
+
+    The min is None for a model that has a single budget per image.
+    """
+    is_budget = config_model_type in IMAGE_TOKEN_BUDGET_MODEL_TYPES
+    if not is_budget and config_model_type not in IMAGE_TOKEN_LIMIT_MODEL_TYPES:
         return None
     try:
         config = {}
@@ -1315,6 +1324,8 @@ def image_token_limits(
             if path.exists():
                 data = json.loads(path.read_text())
                 config |= data.get("image_processor") or data
+        if is_budget:
+            return None, config["max_soft_tokens"]
         size = config.get("size") or {}
         min_pixels = config.get("min_pixels") or size["shortest_edge"]
         max_pixels = config.get("max_pixels") or size["longest_edge"]

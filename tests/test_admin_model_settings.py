@@ -368,6 +368,37 @@ async def test_image_min_tokens_above_the_max_are_rejected(tmp_path, request_fie
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "request_fields, accepted",
+    [
+        ({"image_max_tokens": 1120}, True),
+        ({"image_max_tokens": 1121}, False),
+        ({"image_max_tokens": 69}, False),
+        ({"image_min_tokens": 280}, False),
+    ],
+)
+async def test_gemma4_takes_one_image_token_budget(tmp_path, request_fields, accepted):
+    (tmp_path / "processor_config.json").write_text(
+        json.dumps({"image_processor": {"max_soft_tokens": 280}})
+    )
+    pool, entry = _failed_pool()
+    entry.model_path = str(tmp_path)
+    entry.config_model_type = "gemma4"
+    settings = ModelSettings()
+    update = _update_settings(
+        pool, settings, admin_routes.ModelSettingsRequest(**request_fields)
+    )
+
+    if accepted:
+        await update
+        assert settings.image_max_tokens == 1120
+        return
+    with pytest.raises(HTTPException) as error:
+        await update
+    assert error.value.status_code == 400
+
+
+@pytest.mark.asyncio
 async def test_image_token_limits_are_rejected_for_other_models():
     pool, _ = _failed_pool()
 

@@ -3049,4 +3049,12 @@ def test_image_token_limits_read_the_checkpoint(tmp_path, file_name, wrap):
     )
 
     assert image_token_limits(tmp_path, "qwen2_vl") == (4, 16384)
-    assert image_token_limits(tmp_path, "gemma4") is None
+    assert image_token_limits(tmp_path, "mllama") is None
+
+
+def test_image_token_limits_have_no_min_for_a_single_budget(tmp_path):
+    (tmp_path / "processor_config.json").write_text(
+        json.dumps({"image_processor": {"max_soft_tokens": 280, "patch_size": 16}})
+    )
+
+    assert image_token_limits(tmp_path, "gemma4") == (None, 280)

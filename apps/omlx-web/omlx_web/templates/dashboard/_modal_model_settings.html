@@ -1212,8 +1212,8 @@
                             </div>
                         </div>
 
-                        <!-- Image token limits (Qwen image processor) -->
-                        <label class="{{ ms_row }}" x-show="selectedModel?.image_token_limits" x-cloak>
+                        <!-- Image token limits, or one budget where the model has no minimum -->
+                        <label class="{{ ms_row }}" x-show="selectedModel?.image_token_limits?.[0] != null" x-cloak>
                             <span class="min-w-0">
                                 <span class="block {{ ms_row_label }}">{{ t('modal.model_settings.image_min_tokens') }}</span>
                                 <span class="{{ ms_row_hint }}">{{ t('modal.model_settings.image_min_tokens_hint') }}</span>
@@ -1222,13 +1222,22 @@
                                    :placeholder="selectedModel?.image_token_limits?.[0]" min="1" step="1"
                                    class="{{ ms_field_short }}">
                         </label>
-                        <label class="{{ ms_row }}" x-show="selectedModel?.image_token_limits" x-cloak>
+                        <label class="{{ ms_row }}" x-show="selectedModel?.image_token_limits?.[0] != null" x-cloak>
                             <span class="min-w-0">
                                 <span class="block {{ ms_row_label }}">{{ t('modal.model_settings.image_max_tokens') }}</span>
                                 <span class="{{ ms_row_hint }}">{{ t('modal.model_settings.image_max_tokens_hint') }}</span>
                             </span>
                             <input type="number" x-model.number="modelSettings.image_max_tokens"
                                    :placeholder="selectedModel?.image_token_limits?.[1]" min="1" step="1"
+                                   class="{{ ms_field_short }}">
+                        </label>
+                        <label class="{{ ms_row }}" x-show="selectedModel?.image_token_limits?.[0] === null" x-cloak>
+                            <span class="min-w-0">
+                                <span class="block {{ ms_row_label }}">{{ t('modal.model_settings.image_tokens') }}</span>
+                                <span class="{{ ms_row_hint }}">{{ t('modal.model_settings.image_tokens_hint') }}</span>
+                            </span>
+                            <input type="number" x-model.number="modelSettings.image_max_tokens"
+                                   :placeholder="selectedModel?.image_token_limits?.[1]" min="70" max="1120" step="1"
                                    class="{{ ms_field_short }}">
                         </label>
 

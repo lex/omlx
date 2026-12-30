@@ -3658,6 +3658,18 @@ def test_image_token_limits_override_the_processor():
     assert ip.num_image_tokens(4096, 4096) == 4096
 
 
+def test_image_max_tokens_set_the_gemma4_budget():
+    from mlx_vlm.models.gemma4.processing_gemma4 import Gemma4ImageProcessor
+
+    ip = Gemma4ImageProcessor()
+    vlm_module._apply_image_token_limits(
+        SimpleNamespace(image_processor=ip), ModelSettings(image_max_tokens=1024)
+    )
+
+    _, tokens = ip(Image.new("RGB", (64, 64)))
+    assert tokens == [1024]
+
+
 class TestCountImageTokensReal:
     """`_count_image_tokens_real` charges actual size, not the max_pixels ceiling."""
 
