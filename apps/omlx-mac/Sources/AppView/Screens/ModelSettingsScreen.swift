@@ -1316,6 +1316,28 @@ private struct AdvancedPage: View {
                         RowSwitch(isOn: vm.bindProfile($vm.limitToolResults))
                     }
                 }
+                if let limits = vm.model?.imageTokenLimits {
+                    Row(label: String(localized: "settings.advanced.image_min_tokens.label",
+                                      defaultValue: "Min Image Tokens",
+                                      comment: "Row label for the minimum tokens per image"),
+                        sublabel: String(localized: "settings.advanced.image_min_tokens.sub",
+                                         defaultValue: "Smaller images are enlarged to use at least this many tokens. Helps with small text and fine details, but is slower and uses more context.",
+                                         comment: "Sublabel for the minimum tokens per image")) {
+                        TextInput(text: $vm.imageMinTokens,
+                                  placeholder: String(limits[0]), mono: true, suffix: "tk", width: .controlCompact)
+                            .onSubmit { Task { await vm.save(.imageMinTokens, client: client) } }
+                    }
+                    Row(label: String(localized: "settings.advanced.image_max_tokens.label",
+                                      defaultValue: "Max Image Tokens",
+                                      comment: "Row label for the maximum tokens per image"),
+                        sublabel: String(localized: "settings.advanced.image_max_tokens.sub",
+                                         defaultValue: "Larger images are shrunk to fit this many tokens. The server's maximum image side length also applies.",
+                                         comment: "Sublabel for the maximum tokens per image")) {
+                        TextInput(text: $vm.imageMaxTokens,
+                                  placeholder: String(limits[1]), mono: true, suffix: "tk", width: .controlCompact)
+                            .onSubmit { Task { await vm.save(.imageMaxTokens, client: client) } }
+                    }
+                }
                 Row(label: String(localized: "settings.advanced.guided_grammar.label",
                                   defaultValue: "Guided Grammar",
                                   comment: "Row label for the default guided grammar toggle"),

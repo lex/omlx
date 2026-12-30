@@ -40577,6 +40577,150 @@
         }
       }
     },
+    "settings.advanced.image_max_tokens.label" : {
+      "comment" : "Row label for the maximum tokens per image",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max. Bild-Tokens"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max Image Tokens"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token immagine max."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макс. токенов на изображение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大图像 token 数"
+          }
+        }
+      }
+    },
+    "settings.advanced.image_max_tokens.sub" : {
+      "comment" : "Sublabel for the maximum tokens per image",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größere Bilder werden auf diese Anzahl Tokens verkleinert. Zusätzlich gilt die maximale Bildseitenlänge des Servers."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger images are shrunk to fit this many tokens. The server's maximum image side length also applies."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le immagini più grandi vengono ridotte a questo numero di token. Si applica anche la lunghezza massima del lato immagine del server."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Большие изображения уменьшаются до этого числа токенов. Также действует максимальная длина стороны изображения, заданная на сервере."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较大的图像会被缩小到这么多 token 以内。服务器的图像最大边长限制同样适用。"
+          }
+        }
+      }
+    },
+    "settings.advanced.image_min_tokens.label" : {
+      "comment" : "Row label for the minimum tokens per image",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Min. Bild-Tokens"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Min Image Tokens"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token immagine min."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мин. токенов на изображение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最小图像 token 数"
+          }
+        }
+      }
+    },
+    "settings.advanced.image_min_tokens.sub" : {
+      "comment" : "Sublabel for the minimum tokens per image",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleinere Bilder werden vergrößert, bis sie mindestens so viele Tokens belegen. Hilft bei kleinem Text und feinen Details, ist aber langsamer und belegt mehr Kontext."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller images are enlarged to use at least this many tokens. Helps with small text and fine details, but is slower and uses more context."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le immagini più piccole vengono ingrandite per usare almeno questo numero di token. Aiuta con testo piccolo e dettagli fini, ma è più lento e usa più contesto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Небольшие изображения увеличиваются, чтобы занимать не менее этого числа токенов. Помогает с мелким текстом и деталями, но работает медленнее и занимает больше контекста."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较小的图像会被放大，至少使用这么多 token。有助于识别小字和细节，但速度更慢，占用更多上下文。"
+          }
+        }
+      }
+    },
     "settings.advanced.qwen4_ssd_offload.forced" : {
       "comment" : "Sublabel when SSD N-gram offload is forced by memory limits",
       "extractionState" : "manual",

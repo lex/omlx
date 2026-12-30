@@ -27,6 +27,7 @@ from omlx.model_discovery import (
     estimate_model_size,
     estimate_text_only_model_size,
     format_size,
+    image_token_limits,
     is_helper_config_model_type,
     is_helper_model_config,
     is_realtime_voice_model,
@@ -3030,3 +3031,22 @@ def test_splash_package_is_skipped_with_its_replacement(tmp_path, caplog):
 
     assert discover_models(tmp_path, tmp_path / "gguf") == {}
     assert "mlx-community/Qwen3.8-27B-4bit holds the same weights" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "file_name, wrap",
+    [("preprocessor_config.json", False), ("processor_config.json", True)],
+)
+def test_image_token_limits_read_the_checkpoint(tmp_path, file_name, wrap):
+    config = {
+        "min_pixels": 3136,
+        "max_pixels": 12845056,
+        "patch_size": 14,
+        "merge_size": 2,
+    }
+    (tmp_path / file_name).write_text(
+        json.dumps({"image_processor": config} if wrap else config)
+    )
+
+    assert image_token_limits(tmp_path, "qwen2_vl") == (4, 16384)
+    assert image_token_limits(tmp_path, "gemma4") is None

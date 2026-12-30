@@ -1291,6 +1291,39 @@ def estimate_model_size(model_path: Path) -> int:
 
 SKIP_VISION_ENCODER_MODEL_TYPES = frozenset({"mistral_large5", "muse_glimmer"})
 
+# Served with mlx-vlm's Qwen image processor, which sizes images by pixel area.
+IMAGE_TOKEN_LIMIT_MODEL_TYPES = QWEN4_EXP_MODEL_TYPES | {
+    "qwen2_vl",
+    "qwen2_5_vl",
+    "qwen3_vl",
+    "qwen3_vl_moe",
+    "qwen3_5",
+    "qwen3_5_moe",
+}
+
+
+def image_token_limits(
+    model_path: str | Path, config_model_type: str | None
+) -> tuple[int, int] | None:
+    """Return the checkpoint's own min and max tokens per image, if adjustable."""
+    if config_model_type not in IMAGE_TOKEN_LIMIT_MODEL_TYPES:
+        return None
+    try:
+        config = {}
+        for name in ("preprocessor_config.json", "processor_config.json"):
+            path = Path(model_path) / name
+            if path.exists():
+                data = json.loads(path.read_text())
+                config |= data.get("image_processor") or data
+        size = config.get("size") or {}
+        min_pixels = config.get("min_pixels") or size["shortest_edge"]
+        max_pixels = config.get("max_pixels") or size["longest_edge"]
+        area = (config["patch_size"] * config["merge_size"]) ** 2
+        return min_pixels // area, max_pixels // area
+    except (KeyError, OSError, TypeError, ValueError):
+        return None
+
+
 # Invariant: mlx-lm can load these too, so a failed VLM load falls back to the LLM engine.
 TEXT_ONLY_VLM_ENGINE_MODEL_TYPES = QWEN4_EXP_MODEL_TYPES | {"muse_glimmer"}
 

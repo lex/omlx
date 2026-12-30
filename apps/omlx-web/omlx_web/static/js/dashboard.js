@@ -354,6 +354,8 @@
                 trust_remote_code: false,
                 embedding_audio_enabled: false,
                 embedding_audio_max_seconds: null,
+                image_min_tokens: null,
+                image_max_tokens: null,
             },
             savingModelSettings: false,
             settingsApply: { open: false, mode: 'optimal', phase: 'input', recipeText: '', result: null, candidates: null, error: '' },
@@ -2442,6 +2444,8 @@
                     trust_remote_code: s.trust_remote_code || false,
                     embedding_audio_enabled: s.embedding_audio_enabled || false,
                     embedding_audio_max_seconds: s.embedding_audio_max_seconds ?? null,
+                    image_min_tokens: s.image_min_tokens ?? null,
+                    image_max_tokens: s.image_max_tokens ?? null,
                 };
             },
 
@@ -3830,6 +3834,11 @@
                 }
                 if (this.selectedModel?.skip_vision_encoder_supported) {
                     payload.skip_vision_encoder = !!ms.skip_vision_encoder;
+                }
+                if (this.selectedModel?.image_token_limits) {
+                    // Empty keeps the model's own limit.
+                    payload.image_min_tokens = parseInt(ms.image_min_tokens) || null;
+                    payload.image_max_tokens = parseInt(ms.image_max_tokens) || null;
                 }
                 if (isDiffusion) {
                     Object.assign(payload, {

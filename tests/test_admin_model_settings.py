@@ -314,6 +314,73 @@ def test_embedding_audio_length_must_be_positive():
         admin_routes.ModelSettingsRequest(embedding_audio_max_seconds=0)
 
 
+def _qwen_vision_pool(tmp_path) -> tuple[EnginePool, EngineEntry]:
+    (tmp_path / "preprocessor_config.json").write_text(
+        json.dumps(
+            {
+                "size": {"shortest_edge": 65536, "longest_edge": 16777216},
+                "patch_size": 16,
+                "merge_size": 2,
+            }
+        )
+    )
+    pool, entry = _failed_pool()
+    entry.model_path = str(tmp_path)
+    entry.config_model_type = "qwen4_moe"
+    return pool, entry
+
+
+@pytest.mark.asyncio
+async def test_image_token_limits_are_load_time(tmp_path):
+    pool, entry = _qwen_vision_pool(tmp_path)
+    settings = ModelSettings()
+
+    await _update_settings(
+        pool, settings, admin_routes.ModelSettingsRequest(image_min_tokens=2304)
+    )
+
+    assert settings.image_min_tokens == 2304
+    assert settings.image_max_tokens is None
+    assert entry.load_failed is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "request_fields",
+    [
+        {"image_min_tokens": 2000, "image_max_tokens": 1000},
+        # The model's own limits are 64 and 16384.
+        {"image_min_tokens": 16385},
+        {"image_max_tokens": 63},
+    ],
+)
+async def test_image_min_tokens_above_the_max_are_rejected(tmp_path, request_fields):
+    pool, _ = _qwen_vision_pool(tmp_path)
+
+    with pytest.raises(HTTPException) as error:
+        await _update_settings(
+            pool,
+            ModelSettings(),
+            admin_routes.ModelSettingsRequest(**request_fields),
+        )
+
+    assert error.value.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_image_token_limits_are_rejected_for_other_models():
+    pool, _ = _failed_pool()
+
+    with pytest.raises(HTTPException) as error:
+        await _update_settings(
+            pool,
+            ModelSettings(),
+            admin_routes.ModelSettingsRequest(image_min_tokens=2304),
+        )
+
+    assert error.value.status_code == 400
+
+
 @pytest.mark.asyncio
 async def test_unchanged_load_time_setting_keeps_cached_failure():
     pool, entry = _failed_pool()

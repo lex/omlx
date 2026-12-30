@@ -47,6 +47,7 @@ final class ModelSettingsScreenVM {
         case forceSampling, isPinned, isFavorite
         case trustRemoteCode, externalEngine
         case embeddingAudioEnabled, embeddingAudioMaxSeconds
+        case imageMinTokens, imageMaxTokens
         case reasoningParser
         case chatTemplateKwargs
         case turboquantKvEnabled, turboquantKvScheme, turboquantKvBits
@@ -272,6 +273,10 @@ final class ModelSettingsScreenVM {
     // Embedding audio tower. Empty seconds keeps the 30 s processor default.
     var embeddingAudioEnabled: Bool = false
     var embeddingAudioMaxSeconds: String = ""
+
+    // Tokens per image. Empty keeps the model's own limit.
+    var imageMinTokens: String = ""
+    var imageMaxTokens: String = ""
 
     // Reasoning parser (free-form override; empty = auto)
     var reasoningParser: String = ""
@@ -553,7 +558,7 @@ final class ModelSettingsScreenVM {
             return true
         case .enableThinking, .ssdNgramOffload, .skipVisionEncoder,
              .deepseekV41CedPrefill, .activationFp16,
-             .prefillHelper,
+             .prefillHelper, .imageMinTokens, .imageMaxTokens,
              .thinkingBudgetEnabled, .thinkingBudgetTokens:
             return true
         case .limitToolResults, .toolResultLimitTokens:
@@ -762,6 +767,8 @@ final class ModelSettingsScreenVM {
                 self.externalEngine = s?.externalEngine ?? ""
                 self.embeddingAudioEnabled = s?.embeddingAudioEnabled ?? false
                 self.embeddingAudioMaxSeconds = s?.embeddingAudioMaxSeconds.map { Self.formatPct($0) } ?? ""
+                self.imageMinTokens = s?.imageMinTokens.map(String.init) ?? ""
+                self.imageMaxTokens = s?.imageMaxTokens.map(String.init) ?? ""
                 self.reasoningParser = s?.reasoningParser ?? ""
                 self.guidedGrammarEnabled = s?.guidedGrammarEnabled ?? false
                 self.guidedGrammar = s?.guidedGrammar ?? ""
@@ -955,6 +962,19 @@ final class ModelSettingsScreenVM {
             } else {
                 lastError = "Max audio length must be a positive number of seconds."
                 return
+            }
+        case .imageMinTokens, .imageMaxTokens:
+            let text = (field == .imageMinTokens ? imageMinTokens : imageMaxTokens)
+                .trimmingCharacters(in: .whitespaces)
+            let tokens = Int(text)
+            guard text.isEmpty || (tokens ?? 0) > 0 else {
+                lastError = "Image tokens must be a positive whole number."
+                return
+            }
+            if field == .imageMinTokens {
+                patch.imageMinTokens = .some(tokens)
+            } else {
+                patch.imageMaxTokens = .some(tokens)
             }
         case .reasoningParser:
             patch.reasoningParser = reasoningParser.isEmpty ? nil : reasoningParser

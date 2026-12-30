@@ -590,6 +590,26 @@ final class ModelSettingsScreenVMTests: XCTestCase {
         XCTAssertTrue(object?["external_engine"] is NSNull)
     }
 
+    func testImageTokenLimitsDecodeAndClearWithNull() throws {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let dto = try decoder.decode(
+            ModelSettingsDTO.self,
+            from: Data(#"{"trust_remote_code":false,"image_min_tokens":2304}"#.utf8)
+        )
+        XCTAssertEqual(dto.imageMinTokens, 2304)
+
+        var patch = ModelSettingsPatch()
+        patch.imageMinTokens = .some(nil)
+        let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        let object = try JSONSerialization.jsonObject(
+            with: encoder.encode(patch)
+        ) as? [String: Any]
+        XCTAssertTrue(object?["image_min_tokens"] is NSNull)
+        XCTAssertNil(object?["image_max_tokens"])
+    }
+
     func testQwenAneSettingsDecodeFromServerAndEncodeForPatch() throws {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase

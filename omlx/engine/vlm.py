@@ -633,6 +633,17 @@ def _fix_processor_none_pixels(processor):
         logger.debug("Fixed image_processor.min_pixels: None → %d", ip.min_pixels)
 
 
+def _apply_image_token_limits(processor, settings):
+    """Override the processor's pixel limits with the per-model token limits."""
+    for tokens, name in (
+        (settings.image_min_tokens, "min_pixels"),
+        (settings.image_max_tokens, "max_pixels"),
+    ):
+        if tokens is not None:
+            ip = processor.image_processor
+            setattr(ip, name, tokens * (ip.patch_size * ip.merge_size) ** 2)
+
+
 # Config keys to strip when audio_tower weights are missing but config still
 # advertises audio support. See `_strip_audio_config_if_orphaned`.
 _AUDIO_CONFIG_KEYS = (
@@ -2767,6 +2778,8 @@ class VLMBatchedEngine(BaseEngine):
             logger.warning("Qwen packed 4-bit projections not applied", exc_info=True)
 
         _fix_processor_none_pixels(self._processor)
+        if self._model_settings is not None:
+            _apply_image_token_limits(self._processor, self._model_settings)
         self._diffusion_family = self._detect_diffusion_family()
         if self.is_diffusion_model:
             logger.info(

@@ -1397,6 +1397,8 @@ class EnginePool:
         add("external_engine", data.get("external_engine") or None)
         add("index_cache_freq", normalized_index_cache_freq())
         add("skip_vision_encoder", bool(data.get("skip_vision_encoder", False)))
+        add("image_min_tokens", data.get("image_min_tokens"))
+        add("image_max_tokens", data.get("image_max_tokens"))
         # Embedding audio tower residency is decided at load. The audio length
         # only matters while the tower is loaded.
         audio_active = bool(data.get("embedding_audio_enabled", False))

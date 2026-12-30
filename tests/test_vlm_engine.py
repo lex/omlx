@@ -3643,6 +3643,21 @@ class TestReadImageDims:
         assert _read_image_dims(part) is None
 
 
+def test_image_token_limits_override_the_processor():
+    from mlx_vlm.models.qwen3_vl.processing_qwen3_vl import Qwen3VLImageProcessor
+
+    ip = Qwen3VLImageProcessor(
+        patch_size=16, merge_size=2, min_pixels=65536, max_pixels=16777216
+    )
+    vlm_module._apply_image_token_limits(
+        SimpleNamespace(image_processor=ip),
+        ModelSettings(image_min_tokens=1024, image_max_tokens=4096),
+    )
+
+    assert ip.num_image_tokens(320, 320) == 1024
+    assert ip.num_image_tokens(4096, 4096) == 4096
+
+
 class TestCountImageTokensReal:
     """`_count_image_tokens_real` charges actual size, not the max_pixels ceiling."""
 

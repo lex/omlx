@@ -76,6 +76,8 @@ struct ModelDTO: Codable, Equatable, Sendable, Identifiable {
     var deepseekV41EngramMmapBytes: Int64? = nil
     var skipVisionEncoderSupported: Bool? = nil
     var visionEncoderBytes: Int64? = nil
+    /// The model's own [min, max] tokens per image; nil when they cannot be changed.
+    var imageTokenLimits: [Int]? = nil
     var moeExpertOffloadSupported: Bool? = nil
     /// True on M1/M2 for checkpoints that still carry bfloat16 leaves.
     var activationFp16Supported: Bool? = nil
@@ -163,6 +165,8 @@ struct ModelSettingsDTO: Codable, Equatable, Sendable {
     var externalEngine: String? = nil
     var embeddingAudioEnabled: Bool? = nil
     var embeddingAudioMaxSeconds: Double? = nil
+    var imageMinTokens: Int? = nil
+    var imageMaxTokens: Int? = nil
     // Chat-template kwargs (free-form dict + a sibling list of keys the
     // user wants to *force* — those go to `forced_ct_kwargs` server-side
     // and override the request's `chat_template_kwargs`).
@@ -264,6 +268,8 @@ struct ModelSettingsPatch: Encodable, Equatable, Sendable {
     var externalEngine: String?? = nil // .some(nil) sends JSON null (in-process).
     var embeddingAudioEnabled: Bool? = nil
     var embeddingAudioMaxSeconds: Double?? = nil // .some(nil) sends JSON null (30 s default).
+    var imageMinTokens: Int?? = nil // .some(nil) sends JSON null (the model's own limit).
+    var imageMaxTokens: Int?? = nil
     var reasoningParser: String? = nil
     // Chat-template kwargs
     var chatTemplateKwargs: [String: AnyCodable]? = nil

@@ -80,6 +80,7 @@ from ..model_discovery import (
     SKIP_VISION_ENCODER_MODEL_TYPES,
     _is_hf_cache_mlx_compatible,
     _resolve_hf_cache_entry,
+    image_token_limits,
     is_dflash_draft_config,
     model_directory_access_error,
     model_directory_write_error,
@@ -575,6 +576,8 @@ class ModelSettingsRequest(BaseModel):
     # Security: per-model opt-in for trust_remote_code (issue #926)
     trust_remote_code: bool | None = None
     skip_vision_encoder: bool | None = None
+    image_min_tokens: int | None = Field(default=None, gt=0)
+    image_max_tokens: int | None = Field(default=None, gt=0)
     embedding_audio_enabled: bool | None = None
     embedding_audio_max_seconds: float | None = Field(default=None, gt=0)
 
@@ -2853,6 +2856,9 @@ async def list_models(is_admin: bool = Depends(require_admin)):
             "hy4_engram_ssd_offload_supported": hy4_engram_ssd_offload_supported,
             "skip_vision_encoder_supported": vision_encoder_bytes > 0,
             "vision_encoder_bytes": vision_encoder_bytes,
+            "image_token_limits": image_token_limits(
+                model_info.get("model_path", ""), model_info.get("config_model_type")
+            ),
             "is_paroquant": is_paroquant,
             "paroquant_reason": paroquant_reason,
             "activation_fp16_supported": activation_fp16_supported,
@@ -3855,6 +3861,12 @@ async def update_model_settings(
         current_settings.trust_remote_code = bool(request.trust_remote_code)
     if "skip_vision_encoder" in sent:
         current_settings.skip_vision_encoder = bool(request.skip_vision_encoder)
+    if "image_min_tokens" in sent:
+        current_settings.image_min_tokens = request.image_min_tokens
+    if "image_max_tokens" in sent:
+        current_settings.image_max_tokens = request.image_max_tokens
+    if request.image_min_tokens or request.image_max_tokens:
+        _validate_image_token_limits(entry, current_settings)
     if "embedding_audio_enabled" in sent:
         current_settings.embedding_audio_enabled = bool(
             request.embedding_audio_enabled
@@ -4128,6 +4140,25 @@ def _raise_if_alias_conflicts_exposed_profiles(
                     f"model ID '{candidate_id}'"
                 ),
             )
+
+
+def _validate_image_token_limits(entry, settings) -> None:
+    limits = image_token_limits(entry.model_path, entry.config_model_type)
+    if limits is None:
+        raise HTTPException(
+            status_code=400,
+            detail="This model does not support image token limits.",
+        )
+    low = settings.image_min_tokens or limits[0]
+    high = settings.image_max_tokens or limits[1]
+    if low > high:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Min image tokens ({low}) must not be above "
+                f"max image tokens ({high})."
+            ),
+        )
 
 
 def _validate_model_settings(entry, settings):
